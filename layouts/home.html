@@ -1,0 +1,71 @@
+{{ define "main" }}
+{{ $projects := (site.GetPage "/projects").Pages.ByWeight }}
+{{ $featured := index $projects 0 }}
+{{ $rest := after 1 $projects }}
+
+<section class="card card--hero reveal" aria-labelledby="intro-title">
+  <p class="eyebrow">Portfolio</p>
+  <h1 id="intro-title">{{ site.Params.author }}</h1>
+  <div class="lede prose">{{ .Content }}</div>
+  <ul class="jump" aria-label="Explore">
+    <li><a class="jump__card" href="{{ "projects/" | relURL }}" data-tab-link="projects">
+      <span class="jump__title">Projects</span>
+      <span class="jump__text">{{ len $projects }} projects, featuring {{ $featured.Title }}</span></a></li>
+    <li><a class="jump__card" href="{{ "experience/" | relURL }}" data-tab-link="experience">
+      <span class="jump__title">Experience</span>
+      <span class="jump__text">Internships, campus roles and leadership</span></a></li>
+    <li><a class="jump__card" href="{{ "working-with-ai/" | relURL }}">
+      <span class="jump__title">Working with AI</span>
+      <span class="jump__text">How I build with AI, from me and from Claude</span></a></li>
+  </ul>
+</section>
+
+<div class="tabbed">
+  <div class="tabs" role="tablist" aria-label="Sections" data-tabs>
+    <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" data-hash="projects" aria-selected="true">Projects</button>
+    <button type="button" role="tab" id="tab-experience" aria-controls="panel-experience" data-hash="experience" aria-selected="false">Experience</button>
+  </div>
+
+  <div class="tabpanel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+    {{ with $featured }}
+    <section class="card card--featured card--left reveal" aria-labelledby="featured-title">
+      <div class="featured__text">
+        <p class="eyebrow"><span class="num" aria-hidden="true">01</span> Featured</p>
+        <h2 id="featured-title">{{ .Title }}</h2>
+        <p>{{ .Summary | plainify }}</p>
+        <a class="button" href="{{ .RelPermalink }}">Read about {{ .Title }}</a>
+      </div>
+      {{ with .Params.stack }}
+      <div class="featured__stack">
+        <h3 class="mini-heading">Built with</h3>
+        <ul class="chips chips--large">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+      </div>
+      {{ end }}
+    </section>
+    {{ end }}
+
+    <section class="card card--wide reveal" aria-labelledby="projects-title">
+      <p class="eyebrow eyebrow--2"><span class="num" aria-hidden="true">02</span> Projects</p>
+      <h2 id="projects-title">More work</h2>
+      {{ partial "project-grid.html" (dict "pages" $rest "level" 3) }}
+      <p class="more"><a href="{{ "projects/" | relURL }}">All projects</a></p>
+    </section>
+
+    {{ $tools := slice }}
+    {{ range $projects }}{{ range .Params.stack }}{{ $tools = $tools | append . }}{{ end }}{{ end }}
+    {{ with $tools | uniq | sort }}
+    <section class="card card--right card--tools reveal" aria-labelledby="tools-title">
+      <p class="eyebrow eyebrow--3"><span class="num" aria-hidden="true">03</span> Tools</p>
+      <h2 id="tools-title">What these projects use</h2>
+      <ul class="chips">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    </section>
+    {{ end }}
+  </div>
+
+  <div class="tabpanel" id="panel-experience" role="tabpanel" aria-labelledby="tab-experience">
+    <section class="card card--article reveal" aria-label="Experience">
+      {{ partial "experience.html" (dict "level" 2) }}
+    </section>
+  </div>
+</div>
+{{ end }}

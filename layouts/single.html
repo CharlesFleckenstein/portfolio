@@ -1,0 +1,12 @@
+{{ define "main" }}
+<article class="card card--article reveal" aria-labelledby="page-title">
+  {{ if eq .Section "projects" }}<p class="eyebrow"><a href="{{ "projects/" | relURL }}">Projects</a></p>{{ end }}
+  <h1 id="page-title">{{ .Title }}</h1>
+  {{ with .Params.stack }}<ul class="chips" aria-label="Built with">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+  <div class="prose">{{ .Content }}</div>
+  {{ if or .Params.upstream .Params.repo }}<p>
+    {{ with .Params.upstream }}<a class="button" href="{{ . }}" target="_blank" rel="noopener">Main repo on GitHub</a>{{ end }}
+    {{ with .Params.repo }}<a class="button" href="{{ . }}" target="_blank" rel="noopener">{{ if $.Params.upstream }}My fork{{ else }}Source on GitHub{{ end }}</a>{{ end }}
+  </p>{{ end }}
+</article>
+{{ end }}

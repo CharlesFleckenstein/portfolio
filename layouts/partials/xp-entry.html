@@ -1,0 +1,7 @@
+{{ $e := .e }}
+<li class="timeline__item">
+  <h{{ .level }} class="xp__role">{{ $e.role }}, <span>{{ $e.org }}</span></h{{ .level }}>
+  <p class="xp__meta">{{ $e.dates }}{{ with $e.where }} · {{ . }}{{ end }}</p>
+  {{ with $e.project }}{{ with site.GetPage . }}<p class="xp__project">Project: <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}{{ end }}
+  {{ with $e.points }}<ul class="xp__points">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+</li>

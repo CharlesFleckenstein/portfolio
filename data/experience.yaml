@@ -1,0 +1,80 @@
+jobs:
+  - role: Social Media Analyst
+    org: University Union
+    dates: Aug 2026 – present
+    where: Part-time · Syracuse, NY
+    project: /projects/uu-instagram-analytics
+  - role: Technical Associate (Intern)
+    org: Sony Immersive Music Studios
+    dates: Jun – Aug 2026
+    where: Los Angeles, CA
+    points:
+      - Built and operated a self-hosted platform that automates artist discovery, enrichment, and signal detection for labels.
+      - Streamlined the pipeline of unstructured digital data to actionable insights for labels through rigorous data vetting, agentic integrations, and signal analysis.
+      - Modeled artist networks through digital activity to find like peers and discover new talent using node2vec embeddings and vector search.
+  - role: Undergraduate Student Support (TA)
+    org: Syracuse University School of Information Studies
+    dates: Aug – Dec 2025
+    where: Seasonal · Hybrid
+  - role: Intern
+    org: Slumbo Labs
+    dates: Jun – Aug 2025
+    where: Los Angeles, CA
+    points:
+      - Partnered directly with a recording artist to plan, film, and produce TikTok campaign content, then built a Python data ingestion pipeline to extract and clean the resulting performance metrics (views, likes, shares, saves, comments).
+      - Applied sentiment and keyword APIs to comment data to surface audience insights on what resonated creatively and what didn't.
+      - Translated technical findings into clear, actionable takeaways for the artist and non-technical stakeholders, directly shaping content decisions that drove new posts past 100,000 views and 10,000 likes.
+  - role: Student Worker – Alumni Services and Engagement
+    org: Institute for Veterans and Military Families (IVMF)
+    dates: Feb 2025 – present
+    where: Part-time · Syracuse, NY
+    points:
+      - Assist in day-to-day operations including data entry, inventory management and alumni verification, working with MS Excel and Teams, Salesforce, and Mailchimp.
+  - role: Peer Advisor
+    org: Syracuse University School of Information Studies
+    dates: Aug 2024 – present
+    where: Part-time · Syracuse, NY
+    points:
+      - Guided groups of incoming freshmen through their first few weeks of school, leading by example and through positive actions.
+      - Mentored peers through group advising sessions, providing advice on school events and classes.
+      - Worked with groups of up to 18 peers in classes to help them adjust to school and coach them on how to succeed.
+  - role: Instructor
+    org: iDTech
+    dates: Summers 2024 & 2025
+    where: Los Angeles, CA
+    points:
+      - Taught complex coding, robotics, and game design to classes of up to 10 elementary school students, developing original lesson plans alongside existing curriculums.
+      - Coordinated with 8 instructors to manage groups of up to 70 students, using structured games and attention-grabbing techniques to maintain engagement.
+      - Resolved student conflicts and served as primary point of contact for parents regarding behavioral concerns and individual needs.
+
+leadership:
+  - role: President
+    org: Kappa Theta Pi, Delta Chapter
+    dates: Apr 2026 – present
+    where: Syracuse, NY
+    points:
+      - Directed multiple successful new member processes recruiting over 40 new members through effective PR and marketing strategies.
+      - Coordinate up to 5 specialized teams simultaneously to meet external deadlines, stay within budget, and deliver exceptional events and services to members.
+      - Led a structural transition to a new finance system, document organization system, and member-upkept website.
+  - role: Director of Membership
+    org: Kappa Theta Pi, Delta Chapter
+    dates: Apr 2025 – Apr 2026
+    where: Syracuse, NY
+    points:
+      - Managed membership of an org of nearly 100 people through spreadsheets, forms, and constant communication.
+      - Directed a successful rush process, bringing in 30 new members and setting them up to succeed in the fraternity.
+      - Managed rush PR to maximize audience, appeal, and turnout, working with the PR head to create an image that attracts positive attention.
+
+education:
+  school: Syracuse University, School of Information Studies
+  degree: B.S. Applied Data Analytics, Minor in Geography
+  dates: May 2027
+  note: Dean's List, Fall 2023 – present
+
+skills:
+  - group: Programming & databases
+    items: [Python, R, Spark, scikit-learn, SQL]
+  - group: Tools & platforms
+    items: [GitHub, MS Office, TikTok, Instagram, YouTube]
+  - group: Technical & professional
+    items: [Machine Learning, AI Implementation, AI Ethics, Big Data Analytics, Data Pipelines, Data Visualization, Research, Project Management, Communications]

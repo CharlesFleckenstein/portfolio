@@ -1,0 +1,8 @@
+{{ define "main" }}
+<section class="card card--wide reveal" aria-labelledby="list-title">
+  <p class="eyebrow">Work</p>
+  <h1 id="list-title">{{ .Title }}</h1>
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+  {{ partial "project-grid.html" (dict "pages" .Pages.ByWeight "level" 2) }}
+</section>
+{{ end }}

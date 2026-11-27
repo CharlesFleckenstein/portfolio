@@ -1,0 +1,25 @@
+{{ $d := hugo.Data.experience }}
+{{ $h := .level | default 2 }}
+<div class="xp">
+  <h{{ $h }} class="xp__heading">Work</h{{ $h }}>
+  <ol class="timeline">
+    {{ range $d.jobs }}{{ partial "xp-entry.html" (dict "e" . "level" (add $h 1)) }}{{ end }}
+  </ol>
+  <h{{ $h }} class="xp__heading">Leadership</h{{ $h }}>
+  <ol class="timeline">
+    {{ range $d.leadership }}{{ partial "xp-entry.html" (dict "e" . "level" (add $h 1)) }}{{ end }}
+  </ol>
+  <h{{ $h }} class="xp__heading">Education</h{{ $h }}>
+  {{ with $d.education }}
+  <div class="xp__edu">
+    <p class="xp__role">{{ .degree }}</p>
+    <p class="xp__meta">{{ .school }} · {{ .dates }}</p>
+    <p class="xp__meta">{{ .note }}</p>
+  </div>
+  {{ end }}
+  <h{{ $h }} class="xp__heading">Skills</h{{ $h }}>
+  {{ range $d.skills }}
+  <p class="mini-heading xp__skillgroup">{{ .group }}</p>
+  <ul class="chips chips--small">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>
+  {{ end }}
+</div>

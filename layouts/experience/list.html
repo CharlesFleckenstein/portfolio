@@ -1,0 +1,6 @@
+{{ define "main" }}
+<section class="card card--article reveal" aria-labelledby="page-title">
+  <h1 id="page-title">{{ .Title }}</h1>
+  {{ partial "experience.html" (dict "level" 2) }}
+</section>
+{{ end }}

@@ -1,0 +1,10 @@
+baseURL = 'https://charlesfleckenstein.github.io/portfolio/'
+locale = 'en-us'
+title = 'CharlesPortfolio'
+disableKinds = ['taxonomy', 'term', 'rss', 'sitemap']
+
+[params]
+author = 'Charles Fleckenstein'
+github = 'https://github.com/CharlesFleckenstein'
+linkedin = 'https://www.linkedin.com/in/charles-fleckenstein'
+resume = 'Charles_Fleckenstein_Resume.pdf'

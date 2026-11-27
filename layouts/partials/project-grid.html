@@ -1,0 +1,10 @@
+<ul class="grid">
+  {{ $h := .level | default 3 }}
+  {{ range $i, $p := .pages }}
+  <li class="tile tile--{{ mod $i 3 }}">
+    <h{{ $h }} class="tile__title"><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h{{ $h }}>
+    <p>{{ $p.Summary | plainify }}</p>
+    {{ with $p.Params.stack }}<ul class="chips chips--small" aria-label="Built with">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+  </li>
+  {{ end }}
+</ul>
