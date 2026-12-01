@@ -63,7 +63,7 @@ const topoMain = () => {
 
   const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
   const off = document.createElement('canvas'), octx = off.getContext('2d');
-  let W = 0, H = 0, T, C, clock = 0, mx = -1, my = -1, mouseAt = 0, dirty = true;
+  let W = 0, H = 0, T, C, mx = -1, my = -1, mouseAt = 0, dirty = true;
 
   const params = new URLSearchParams(location.search);
   const saved = (() => { try { return localStorage.getItem('topo-motion'); } catch { return null; } })();
@@ -72,7 +72,7 @@ const topoMain = () => {
     theme: THEMES[params.get('theme')] ? params.get('theme') : (() => { try { const m = localStorage.getItem('topo-mode'); return THEMES[m] ? m : 'field'; } catch { return 'field'; } })(),
     terrain: TERRAIN[params.get('terrain')] ? params.get('terrain') : 'lines',
     hud: params.get('hud') !== '0',
-    motion: ['full', 'gentle', 'off'].includes(params.get('motion')) ? params.get('motion') : ['full', 'gentle', 'off'].includes(saved) ? saved : reduce ? 'off' : 'gentle',
+    motion: ['gentle', 'off'].includes(params.get('motion')) ? params.get('motion') : saved === 'off' || reduce ? 'off' : 'gentle',
   };
 
   const stops = [...document.querySelectorAll('.stop')];
@@ -130,32 +130,26 @@ const topoMain = () => {
     if (i === S_XP) return { cx: xpSpot.x, cy: xpSpot.y, z: 1 };
     return { cx: aiSpot.x, cy: aiSpot.y, z: 1 };
   }
-  function scrollCam(p) {
-    if (state.motion === 'off') return stopCam(clamp(Math.round(p), 0, stops.length - 1));
-    const i = Math.min(Math.floor(p), stops.length - 2), f = ease(clamp(p - i, 0, 1)), a = stopCam(i), b = stopCam(i + 1);
-    const pull = state.motion === 'full' ? .45 * Math.sin(Math.PI * f) : 0;
-    return { cx: lerp(a.cx, b.cx, f), cy: lerp(a.cy, b.cy, f), z: lerp(a.z, b.z, f) * (1 - pull) };
-  }
 
   let openProj = -1, hot = -1, view = null, fade = 0;
   function targetCam(p) {
     if (openProj >= 0) {
-      const z = state.motion === 'full' ? 3 : rangeZ, w = peaks[openProj];
+      const z = rangeZ, w = peaks[openProj];
       const tx = W < 760 ? W / 2 : Math.max(W * .2, (W - Math.min(760, W)) / 2), ty = W < 760 ? H * .14 : H * .5;
       return { cx: w.x - (tx - W / 2) / (PX * z), cy: w.y - (ty - H / 2) / (PX * z), z };
     }
-    return state.motion === 'gentle' ? stopCam(clamp(Math.round(p), 0, stops.length - 1)) : scrollCam(p);
+    return stopCam(clamp(Math.round(p), 0, stops.length - 1));
   }
   function stepCam(tgt, dt) {
     if (!view || state.motion === 'off') { view = { ...tgt }; fade = 0; return; }
     const far = Math.hypot(tgt.cx - view.cx, tgt.cy - view.cy) * PX * Math.min(tgt.z, view.z) > W * 1.1;
-    if (state.motion === 'gentle' && far) {
+    if (far) {
       fade = Math.min(1, fade + dt / .35);
       if (fade >= 1) view = { ...tgt };
       return;
     }
     fade = Math.max(0, fade - dt / .35);
-    const k = 1 - Math.exp(-dt * (state.motion === 'full' ? (openProj >= 0 ? 3 : 60) : 2.4));
+    const k = 1 - Math.exp(-dt * 2.4);
     view = { cx: lerp(view.cx, tgt.cx, k), cy: lerp(view.cy, tgt.cy, k), z: Math.exp(lerp(Math.log(view.z), Math.log(tgt.z), k)) };
   }
 
@@ -313,13 +307,12 @@ const topoMain = () => {
   }
 
   function markers(cam, projW, p) {
-    const animate = state.motion === 'full';
     const tri = (x, y, on) => {
       ctx.fillStyle = css(on ? C.accent : C.line, 1);
       ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y + 5); ctx.lineTo(x - 7, y + 5); ctx.closePath(); ctx.fill();
     };
     const ringAt = (x, y) => {
-      const pr = animate ? (clock * .6) % 1 : .35;
+      const pr = .35;
       ctx.strokeStyle = css(C.accent, .6 * (1 - pr)); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(x, y, 8 + pr * 30, 0, 7); ctx.stroke();
     };
@@ -624,7 +617,6 @@ const topoMain = () => {
   function loop(ms) {
     const dt = last ? Math.min((ms - last) / 1000, .05) : 1 / 60; last = ms;
     if (!document.hidden && (state.motion !== 'off' || dirty)) {
-      if (state.motion === 'full') clock += dt;
       render(dt); dirty = false;
     }
     requestAnimationFrame(loop);
