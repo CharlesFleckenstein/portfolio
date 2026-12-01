@@ -13,3 +13,7 @@ hugo server -D     # include drafts
 
 Projects are `content/projects/*.md`. Add `repo:` to a project's front matter to link its
 source (only public repos — private ones would 404 for visitors).
+
+## Sensitive-info check
+
+`scripts/check_sensitive.py` blocks contact details, keys, private IPs, GPS-tagged images and private terms. It runs in the deploy workflow (source and built site) and in local git hooks; enable those after cloning with `git config core.hooksPath scripts/hooks`. Private terms live in the untracked `sensitive-terms.local` and the `SENSITIVE_TERMS` repo secret.

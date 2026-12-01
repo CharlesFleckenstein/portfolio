@@ -1,71 +1,146 @@
-{{ define "main" }}
-{{ $projects := (site.GetPage "/projects").Pages.ByWeight }}
-{{ $featured := index $projects 0 }}
-{{ $rest := after 1 $projects }}
-
-<section class="card card--hero reveal" aria-labelledby="intro-title">
-  <p class="eyebrow">Portfolio</p>
-  <h1 id="intro-title">{{ site.Params.author }}</h1>
-  <div class="lede prose">{{ .Content }}</div>
-  <ul class="jump" aria-label="Explore">
-    <li><a class="jump__card" href="{{ "projects/" | relURL }}" data-tab-link="projects">
-      <span class="jump__title">Projects</span>
-      <span class="jump__text">{{ len $projects }} projects, featuring {{ $featured.Title }}</span></a></li>
-    <li><a class="jump__card" href="{{ "experience/" | relURL }}" data-tab-link="experience">
-      <span class="jump__title">Experience</span>
-      <span class="jump__text">Internships, campus roles and leadership</span></a></li>
-    <li><a class="jump__card" href="{{ "working-with-ai/" | relURL }}">
-      <span class="jump__title">Working with AI</span>
-      <span class="jump__text">How I build with AI, from me and from Claude</span></a></li>
-  </ul>
-</section>
-
-<div class="tabbed">
-  <div class="tabs" role="tablist" aria-label="Sections" data-tabs>
-    <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" data-hash="projects" aria-selected="true">Projects</button>
-    <button type="button" role="tab" id="tab-experience" aria-controls="panel-experience" data-hash="experience" aria-selected="false">Experience</button>
-  </div>
-
-  <div class="tabpanel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
-    {{ with $featured }}
-    <section class="card card--featured card--left reveal" aria-labelledby="featured-title">
-      <div class="featured__text">
-        <p class="eyebrow"><span class="num" aria-hidden="true">01</span> Featured</p>
-        <h2 id="featured-title">{{ .Title }}</h2>
-        <p>{{ .Summary | plainify }}</p>
-        <a class="button" href="{{ .RelPermalink }}">Read about {{ .Title }}</a>
-      </div>
-      {{ with .Params.stack }}
-      <div class="featured__stack">
-        <h3 class="mini-heading">Built with</h3>
-        <ul class="chips chips--large">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
-      </div>
-      {{ end }}
-    </section>
-    {{ end }}
-
-    <section class="card card--wide reveal" aria-labelledby="projects-title">
-      <p class="eyebrow eyebrow--2"><span class="num" aria-hidden="true">02</span> Projects</p>
-      <h2 id="projects-title">More work</h2>
-      {{ partial "project-grid.html" (dict "pages" $rest "level" 3) }}
-      <p class="more"><a href="{{ "projects/" | relURL }}">All projects</a></p>
-    </section>
-
-    {{ $tools := slice }}
-    {{ range $projects }}{{ range .Params.stack }}{{ $tools = $tools | append . }}{{ end }}{{ end }}
-    {{ with $tools | uniq | sort }}
-    <section class="card card--right card--tools reveal" aria-labelledby="tools-title">
-      <p class="eyebrow eyebrow--3"><span class="num" aria-hidden="true">03</span> Tools</p>
-      <h2 id="tools-title">What these projects use</h2>
-      <ul class="chips">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
-    </section>
-    {{ end }}
-  </div>
-
-  <div class="tabpanel" id="panel-experience" role="tabpanel" aria-labelledby="tab-experience">
-    <section class="card card--article reveal" aria-label="Experience">
-      {{ partial "experience.html" (dict "level" 2) }}
-    </section>
-  </div>
+{{- $projects := (site.GetPage "/projects").Pages.ByWeight -}}
+{{- $h3 := `<${1}h3` -}}
+{{- $plist := slice -}}
+{{- range $projects -}}
+  {{- $plist = $plist | append (dict
+      "id" .File.ContentBaseName
+      "title" .Title
+      "summary" (.Params.summary | default (.Summary | plainify))
+      "stack" (.Params.stack | default slice)
+      "repo" .Params.repo
+      "upstream" .Params.upstream
+      "html" (.Content | replaceRE `<(/?)h2` $h3)) -}}
+{{- end -}}
+{{- $xp := slice -}}
+{{- range hugo.Data.experience.jobs }}{{ $xp = $xp | append (merge . (dict "kind" "work")) }}{{ end -}}
+{{- range hugo.Data.experience.leadership }}{{ $xp = $xp | append (merge . (dict "kind" "lead")) }}{{ end -}}
+{{- $xp = sort $xp "start" -}}
+{{- $sorted := slice -}}
+{{- range $i, $x := $xp -}}
+  {{- $x = merge $x (dict "points" ($x.points | default slice) "here" (eq (add $i 1) (len $xp))) -}}
+  {{- with $x.project }}{{ $x = merge $x (dict "project" (path.Base .)) }}{{ end -}}
+  {{- $sorted = $sorted | append $x -}}
+{{- end -}}
+{{- with hugo.Data.experience.education -}}
+  {{- $sorted = $sorted | append (dict "kind" "edu" "role" .degree "org" .school "dates" .dates "where" .note "points" slice) -}}
+{{- end -}}
+{{- $ai := site.GetPage "/working-with-ai" -}}
+{{- $headshot := "" -}}
+{{- with resources.Get "img/headshot.jpg" }}{{ $headshot = (.Fill "480x480 Center q85").RelPermalink }}{{ end -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.Params.author }} · Portfolio</title>
+<meta name="description" content="{{ site.Params.author }}: data analytics projects, experience, and how I work with AI.">
+{{ with resources.Get "css/topo.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+</head>
+<body class="show-hud">
+<canvas id="map" aria-hidden="true"></canvas>
+<div class="unroll" id="unroll" aria-hidden="true">
+  <div class="unroll__cover"><b>{{ site.Params.author }}</b><small>43.0481° N · 76.1474° W</small></div>
+  <div class="unroll__roll"></div>
 </div>
-{{ end }}
+
+<header class="topbar">
+  <a class="brand" href="#home">{{ site.Params.author }}</a>
+  <nav class="toplinks" aria-label="Site">
+    <a href="#home" data-ch="home">Home</a>
+    <a href="#projects" data-ch="projects">Projects</a>
+    <a href="#experience" data-ch="experience">Experience</a>
+    <a href="#ai" data-ch="ai">Working with AI</a>
+  </nav>
+  <div class="extlinks">
+    <a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="{{ site.Params.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a class="resume" href="{{ site.Params.resume | relURL }}" target="_blank" rel="noopener">Résumé ↓</a>
+  </div>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
+</header>
+<nav class="menu" id="menu" hidden aria-label="Site">
+  <h2>Map</h2>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#ai">Working with AI</a></li>
+  </ul>
+  <h2>Elsewhere</h2>
+  <ul>
+    <li><a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub ↗</a></li>
+    <li><a href="{{ site.Params.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+    <li><a href="{{ site.Params.resume | relURL }}" target="_blank" rel="noopener">Résumé (PDF) ↓</a></li>
+  </ul>
+</nav>
+<aside class="sheet" id="sheet" aria-labelledby="sheet-title" tabindex="-1"></aside>
+
+<div class="pins off" id="pins"></div>
+
+<div class="motion" role="group" aria-label="Background motion">
+  <span>Motion</span>
+  <button type="button" data-motion="full">Full</button>
+  <button type="button" data-motion="gentle">Gentle</button>
+  <button type="button" data-motion="off">Off</button>
+</div>
+
+<div class="hud" aria-hidden="true">
+  <div class="north"><svg viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18z"/></svg>N</div>
+  <div class="scale"><span id="scale-lbl">1 km</span><i id="scale-bar" style="width:80px"></i></div>
+  <div><div id="hud-pos"></div><div id="hud-elev"></div></div>
+</div>
+
+<main id="main">
+  <section class="stop" id="home">
+    <div class="card card--wide">
+      <div class="hello">
+        <figure class="face{{ if not $headshot }} face--none{{ end }}">{{ with $headshot }}<img src="{{ . }}" alt="{{ site.Params.author }}" width="240" height="240">{{ end }}<span aria-hidden="true">CF</span></figure>
+        <h1>{{ site.Params.author }}</h1>
+      </div>
+      <div class="about">{{ .Content | replaceRE `<(/?)h2` $h3 | safeHTML }}</div>
+    </div>
+  </section>
+  <section class="stop stop--range" id="projects">
+    <div class="card range-card">
+      <p class="eyebrow">Projects <small>{{ len $plist }} summits</small></p>
+      <h2>The project range</h2>
+      <p>Every summit on this map is a project. Click one to open it.</p>
+      <ol class="range-list">{{ range $plist }}<li><a href="#/project/{{ .id }}" data-p="{{ .id }}">{{ .title }}</a></li>{{ end }}</ol>
+      <p class="trail-key"><i></i>Trail, in featured order</p>
+    </div>
+  </section>
+  <section class="stop stop--board" id="experience">
+    <div class="board">
+      <span class="board__screw"></span><span class="board__screw"></span><span class="board__screw"></span><span class="board__screw"></span>
+      <div class="board__sign">
+        <div><h2>Experience Trail</h2><p>Work, leadership and school, in the order they started.</p></div>
+        <div class="legend"><span><i class="lg-line"></i>Route, oldest to newest</span><span><i class="lg-work"></i>Work</span><span><i class="lg-lead"></i>Leadership</span><span><i class="lg-edu"></i>Next stop</span></div>
+      </div>
+      <div class="route" id="route">
+        <svg aria-hidden="true"><path id="route-base" fill="none"/><path id="route-line" fill="none"/><path id="route-next" fill="none"/></svg>
+        {{- range $i, $x := $sorted }}
+        <article class="post post--{{ $x.kind }}" data-xp="{{ $i }}">
+          <span class="post__pin" aria-hidden="true"><b>{{ add $i 1 }}</b></span>
+          {{ if $x.here }}<span class="here">You are here</span>{{ end }}
+          <p class="post__date">{{ $x.dates }}</p>
+          <h3>{{ $x.role }}</h3>
+          <p class="post__org">{{ $x.org }}</p>
+          <p class="post__where">{{ $x.where }}</p>
+          <a class="post__open" href="#/xp/{{ add $i 1 }}">Open stop {{ add $i 1 }}</a>
+        </article>
+        {{- end }}
+      </div>
+    </div>
+  </section>
+  <section class="stop" id="ai">
+    <div class="card card--ai">
+      <h2>Working with AI</h2>
+      <div class="ai-cols">{{ with $ai }}{{ .Content | replaceRE `<(/?)h2` $h3 | safeHTML }}{{ end }}</div>
+    </div>
+  </section>
+</main>
+
+<script type="application/json" id="site-data">{{ dict "projects" $plist "xp" $sorted | jsonify | safeJS }}</script>
+{{ with resources.Get "js/topo.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
+</body>
+</html>

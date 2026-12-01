@@ -1,0 +1,12 @@
+#!/bin/sh
+export PATH="$HOME/.local/bin:$PATH"
+zero=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue
+  if [ "$rsha" = "$zero" ]; then range="$lsha"; else range="$rsha..$lsha"; fi
+  for c in $(git rev-list "$range"); do
+    uv run -q scripts/check_sensitive.py --rev "$c" | grep -v '^Sensitive-info check passed' && fail=1
+  done
+done
+[ -n "$fail" ] && { echo "Push blocked by sensitive-info check."; exit 1; }
+exit 0

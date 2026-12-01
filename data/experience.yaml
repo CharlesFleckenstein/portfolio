@@ -1,10 +1,12 @@
 jobs:
   - role: Social Media Analyst
+    start: "2026-08"
     org: University Union
     dates: Aug 2026 – present
     where: Part-time · Syracuse, NY
     project: /projects/uu-instagram-analytics
   - role: Technical Associate (Intern)
+    start: "2026-06"
     org: Sony Immersive Music Studios
     dates: Jun – Aug 2026
     where: Los Angeles, CA
@@ -13,10 +15,12 @@ jobs:
       - Streamlined the pipeline of unstructured digital data to actionable insights for labels through rigorous data vetting, agentic integrations, and signal analysis.
       - Modeled artist networks through digital activity to find like peers and discover new talent using node2vec embeddings and vector search.
   - role: Undergraduate Student Support (TA)
+    start: "2025-08"
     org: Syracuse University School of Information Studies
     dates: Aug – Dec 2025
     where: Seasonal · Hybrid
   - role: Intern
+    start: "2025-06"
     org: Slumbo Labs
     dates: Jun – Aug 2025
     where: Los Angeles, CA
@@ -25,12 +29,14 @@ jobs:
       - Applied sentiment and keyword APIs to comment data to surface audience insights on what resonated creatively and what didn't.
       - Translated technical findings into clear, actionable takeaways for the artist and non-technical stakeholders, directly shaping content decisions that drove new posts past 100,000 views and 10,000 likes.
   - role: Student Worker – Alumni Services and Engagement
+    start: "2025-02"
     org: Institute for Veterans and Military Families (IVMF)
     dates: Feb 2025 – present
     where: Part-time · Syracuse, NY
     points:
       - Assist in day-to-day operations including data entry, inventory management and alumni verification, working with MS Excel and Teams, Salesforce, and Mailchimp.
   - role: Peer Advisor
+    start: "2024-08"
     org: Syracuse University School of Information Studies
     dates: Aug 2024 – present
     where: Part-time · Syracuse, NY
@@ -39,6 +45,7 @@ jobs:
       - Mentored peers through group advising sessions, providing advice on school events and classes.
       - Worked with groups of up to 18 peers in classes to help them adjust to school and coach them on how to succeed.
   - role: Instructor
+    start: "2024-06"
     org: iDTech
     dates: Summers 2024 & 2025
     where: Los Angeles, CA
@@ -49,6 +56,7 @@ jobs:
 
 leadership:
   - role: President
+    start: "2026-04"
     org: Kappa Theta Pi, Delta Chapter
     dates: Apr 2026 – present
     where: Syracuse, NY
@@ -57,6 +65,7 @@ leadership:
       - Coordinate up to 5 specialized teams simultaneously to meet external deadlines, stay within budget, and deliver exceptional events and services to members.
       - Led a structural transition to a new finance system, document organization system, and member-upkept website.
   - role: Director of Membership
+    start: "2025-04"
     org: Kappa Theta Pi, Delta Chapter
     dates: Apr 2025 – Apr 2026
     where: Syracuse, NY
