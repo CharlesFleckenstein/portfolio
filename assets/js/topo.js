@@ -1,9 +1,11 @@
-(() => {
+const topoMain = () => {
   const SITE = JSON.parse(document.getElementById('site-data').textContent);
   const PROJECTS = SITE.projects, XP = SITE.xp;
 
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const THEMES = {
+    mix:    { name: 'Night Quad (mix)', dark: true, bg: '#0e141b', card: '#151d26', tile: '#1b2530', text: '#f2ede1', muted: '#c4bdab', accent: '#ffb38a', accent2: '#8cc4df', accent3: '#ffd6b5', on: '#1c0e06', line: '#8197ab', lo: '#0e141b', hi: '#223042' },
+    field:  { name: 'Field Quad (paper + survey red)', dark: false, bg: '#ece5d3', card: '#f7f2e4', tile: '#f1ead8', text: '#221c15', muted: '#54493b', accent: '#a63d24', accent2: '#2c6a88', accent3: '#3d6630', on: '#fbf6ea', line: '#8f6235', lo: '#ece5d3', hi: '#e2d6b8' },
     slate:  { name: 'Slate + Peach (current)', dark: true, bg: '#0b0f14', card: '#131921', tile: '#1b2430', text: '#f3f5fb', muted: '#bfc8d2', accent: '#ffb38a', accent2: '#a9bccf', accent3: '#ffd6b5', on: '#1c0e06', line: '#7890a5', lo: '#0b0f14', hi: '#223042' },
     teal:   { name: 'Deep Teal + Coral', dark: true, bg: '#061416', card: '#0b1f22', tile: '#12302f', text: '#effaf8', muted: '#b4cfcb', accent: '#ff8a73', accent2: '#6fd3c4', accent3: '#ffc2b3', on: '#2a0a03', line: '#4a9a92', lo: '#061416', hi: '#16403b' },
     night:  { name: 'Night Survey (navy + gold)', dark: true, bg: '#0a0f1f', card: '#121a30', tile: '#1a2440', text: '#f2f4fb', muted: '#bcc4da', accent: '#f2c14e', accent2: '#8fb3ff', accent3: '#ffe19a', on: '#221800', line: '#6b7fb3', lo: '#0a0f1f', hi: '#24305a' },
@@ -30,16 +32,34 @@
     return lerp(lerp(g(0, 0), g(1, 0), u), lerp(g(0, 1), g(1, 1), u), v);
   }
   const OCT = 3;
+  const SHEETS = {
+    syr: { range: ['Hinds Hall', 43.0383, -76.1334], place: 'Syracuse, New York', survey: 'Surveyed 2023–2027', interval: 20, home: 'Home · Syracuse University',
+      places: [['Onondaga Lake', 43.0888, -76.2058, 1], ['Downtown', 43.0479, -76.1499], ['Oakwood Cemetery', 43.0300, -76.1350], ['Clark Reservation', 42.9977, -76.0941],
+        ['Jamesville Reservoir', 42.9736, -76.0695, 1], ['Green Lakes', 43.0466, -75.9834, 1], ['Skytop', 43.0171, -76.1186]] },
+    la: { place: 'Los Angeles, California', survey: 'Surveyed summers 2024–2026', interval: 40, home: 'Griffith Observatory',
+      places: [['Mount Hollywood', 34.1282, -118.3012], ['Hollywood Sign', 34.1341, -118.3217], ['Silver Lake Reservoir', 34.0974, -118.2640, 1], ['Elysian Park', 34.0829, -118.2344],
+        ['Dodger Stadium', 34.0736, -118.2398], ['Glendale', 34.1469, -118.2478], ['Kenneth Hahn', 34.0122, -118.3700]] },
+  };
+  const MAPKEY = (() => { const k = new URLSearchParams(location.search).get('map'); return window.DEM && window.DEM[k] ? k : 'syr'; })();
+  const SHEET = SHEETS[MAPKEY], DM = window.DEM && window.DEM[MAPKEY];
+  const Z16 = DM ? (() => { const b = atob(DM.data), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); })() : null;
+  function elevFt(x, y) {
+    const gx = Math.min(Math.max((x - DM.x0) * DM.per, 0), DM.cols - 1.001), gy = Math.min(Math.max((y - DM.y0) * DM.per, 0), DM.rows - 1.001);
+    const i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, o = j * DM.cols + i;
+    return ((Z16[o] * (1 - fx) + Z16[o + 1] * fx) * (1 - fy) + (Z16[o + DM.cols] * (1 - fx) + Z16[o + DM.cols + 1] * fx) * fy) / DM.scale;
+  }
+  const toWorld = (lat, lon) => ({ x: (lon - DM.lon0) / DM.dlon, y: (DM.lat0 - lat) / DM.dlat });
   function fbm(x, y) {
+    if (Z16) return elevFt(x, y) / FT;
     let v = .5, a = .55, f = .8;
     for (let k = 0; k < OCT; k++) { v += a * noise(x * f + k * 17.3, y * f - k * 9.1); a *= .42; f *= 2.1; }
     return v;
   }
 
-  const PX = 300, I0 = .025, FT = 50 / I0;
+  const PX = 300, I0 = .025, FT = SHEET.interval / I0;
   const ft = v => Math.round(v * FT / 10) * 10;
   const fmt = n => n.toLocaleString('en-US');
-  const coord = (wx, wy) => [43.0481 - wy * .012, 76.1474 - wx * .016];
+  const coord = (wx, wy) => DM ? [DM.lat0 - wy * DM.dlat, -(DM.lon0 + wx * DM.dlon)] : [43.0481 - wy * .012, 76.1474 - wx * .016];
 
   const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
   const off = document.createElement('canvas'), octx = off.getContext('2d');
@@ -49,7 +69,7 @@
   const saved = (() => { try { return localStorage.getItem('topo-motion'); } catch { return null; } })();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = {
-    theme: THEMES[params.get('theme')] ? params.get('theme') : 'slate',
+    theme: THEMES[params.get('theme')] ? params.get('theme') : (() => { try { const m = localStorage.getItem('topo-mode'); return THEMES[m] ? m : 'field'; } catch { return 'field'; } })(),
     terrain: TERRAIN[params.get('terrain')] ? params.get('terrain') : 'lines',
     hud: params.get('hud') !== '0',
     motion: ['full', 'gentle', 'off'].includes(params.get('motion')) ? params.get('motion') : ['full', 'gentle', 'off'].includes(saved) ? saved : reduce ? 'off' : 'gentle',
@@ -57,6 +77,11 @@
 
   const stops = [...document.querySelectorAll('.stop')];
   const S_HOME = 0, S_PROJ = 1, S_XP = 2, S_AI = 3;
+  document.getElementById('tb-place').textContent = `${SHEET.place} · ${SHEET.survey}`;
+  document.getElementById('tb-int').textContent = `Contour interval ${SHEET.interval} ft`;
+  document.getElementById("tb-src").textContent = `Elevation: AWS Terrain Tiles`;
+  document.querySelectorAll('[data-sheet]').forEach(a => { a.classList.toggle('on', a.dataset.sheet === MAPKEY); a.href = `?map=${a.dataset.sheet}${location.hash}`; });
+  if (DM) { const [la, lo] = coord(.4, .3); document.querySelector('.unroll__cover small').textContent = `${la.toFixed(4)}° N · ${lo.toFixed(4)}° W`; }
 
   function climb(x, y, r0) {
     let best = fbm(x, y);
@@ -66,8 +91,8 @@
     }
     return { x, y, v: best };
   }
-  const home = climb(.4, .3, .5);
-  const RANGE = { x: 4.6, y: 3.1 };
+  const home = DM ? { x: .4, y: .3, v: fbm(.4, .3) } : climb(.4, .3, .5);
+  const RANGE = DM && SHEET.range ? toWorld(SHEET.range[1], SHEET.range[2]) : { x: 4.6, y: 3.1 };
   let rangeZ = 1.5, peaks = [];
   function layoutPeaks() {
     const sec = document.getElementById('projects'), card = sec.querySelector('.range-card').getBoundingClientRect(), top0 = sec.getBoundingClientRect().top;
@@ -167,6 +192,7 @@
       ctx.lineWidth = w; ctx.strokeStyle = css(col, a); ctx.stroke(path);
     }
     labels(cam);
+    if (DM) places(cam, projW);
     if (projW > .01) trail(cam, projW);
     markers(cam, projW, p);
     if (xpW > 0) { ctx.fillStyle = css(C.bg, xpW * .45); ctx.fillRect(0, 0, W, H); }
@@ -189,10 +215,31 @@
 
   const toScreen = (cam, w) => [W / 2 + (w.x - cam.cx) * PX * cam.z, H / 2 + (w.y - cam.cy) * PX * cam.z];
 
+  function places(cam, projW) {
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (SHEET.range && projW > .05) {
+      const [x, y] = toScreen(cam, toWorld(SHEET.range[1], SHEET.range[2]));
+      ctx.globalAlpha = projW; ctx.fillStyle = T.text; ctx.strokeStyle = T.bg; ctx.lineWidth = 3;
+      ctx.strokeRect(x - 6, y - 5, 12, 10); ctx.fillRect(x - 6, y - 5, 12, 10);
+      ctx.font = '600 12px Newsreader, Georgia, serif'; ctx.textAlign = 'left';
+      const t = SHEET.range[0].toUpperCase().split('').join(String.fromCharCode(8202));
+      ctx.lineWidth = 4; ctx.strokeText(t, x + 12, y); ctx.fillText(t, x + 12, y); ctx.textAlign = 'center';
+    }
+    SHEET.places.forEach(([name, lat, lon, water]) => {
+      const [x, y] = toScreen(cam, toWorld(lat, lon));
+      if (x < -150 || y < -40 || x > W + 150 || y > H + 40) return;
+      const big = water ? 15 : 13;
+      ctx.font = water ? `italic 500 ${big}px Newsreader, Georgia, serif` : `600 ${big - 2}px Newsreader, Georgia, serif`;
+      const label = water ? name : name.toUpperCase().split('').join(String.fromCharCode(8202));
+      ctx.lineWidth = 4; ctx.strokeStyle = T.bg; ctx.globalAlpha = .85; ctx.strokeText(label, x, y);
+      ctx.globalAlpha = water ? .95 : .7; ctx.fillStyle = water ? T.accent2 : T.text; ctx.fillText(label, x, y);
+    });
+    ctx.restore();
+  }
   function labels(cam) {
     const k = PX * cam.z, d = Math.pow(2, Math.round(Math.log2(230 / k))), Ii = I0 * 5, h = 1.5 / k;
     const x0 = cam.cx - W / 2 / k, y0 = cam.cy - H / 2 / k, x1 = cam.cx + W / 2 / k, y1 = cam.cy + H / 2 / k;
-    ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = 'italic 500 11px "IBM Plex Mono", ui-monospace, Menlo, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const kept = [home, ...peaks].flatMap(w => { const [x, y] = toScreen(cam, w); return [[x, y], [x + 70, y], [x, y + 40]]; });
     for (let gx = Math.floor(x0 / d) - 1; gx * d <= x1 + d; gx++) for (let gy = Math.floor(y0 / d) - 1; gy * d <= y1 + d; gy++) {
@@ -280,8 +327,8 @@
     if (homeA > .02) {
       const [x, y] = toScreen(cam, home);
       ctx.globalAlpha = homeA; if (p < .5) ringAt(x, y); tri(x, y, true);
-      ctx.font = '650 11.5px ui-sans-serif, system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      const s = `Home · ${fmt(ft(home.v))} ft`;
+      ctx.font = 'italic 600 13px Newsreader, Georgia, serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      const s = `${SHEET.home} · ${fmt(ft(home.v))} ft`;
       ctx.lineWidth = 4; ctx.strokeStyle = T.bg; ctx.strokeText(s, x + 13, y); ctx.fillStyle = T.text; ctx.fillText(s, x + 13, y);
       ctx.globalAlpha = 1;
     }
@@ -326,9 +373,12 @@
     const sx = useMouse ? mx : W / 2, sy = useMouse ? my : H / 2, k = 1 / (PX * cam.z);
     const [la, lo] = coord(cam.cx + (sx - W / 2) * k, cam.cy + (sy - H / 2) * k);
     const gi = clamp(Math.round(sx / S), 0, cols - 1), gj = clamp(Math.round(sy / S), 0, rows - 1);
+    const dm = d => { const a = Math.abs(d), g = Math.floor(a); return `${g}°${((a - g) * 60).toFixed(1).padStart(4, '0')}′`; };
+    const cTL = coord(cam.cx - W / 2 * k, cam.cy + (68 - H / 2) * k), cBR = coord(cam.cx + W / 2 * k, cam.cy + H / 2 * k);
+    $('c-tl').textContent = `${dm(cTL[0])}N · ${dm(cTL[1])}W`; $('c-tr').textContent = `${dm(cTL[0])}N · ${dm(cBR[1])}W`; $('c-bl').textContent = `${dm(cBR[0])}N · ${dm(cTL[1])}W`;
     $('hud-pos').innerHTML = `<b>${la.toFixed(3)}° N</b> ${lo.toFixed(3)}° W`;
-    $('hud-elev').innerHTML = `Elev <b>${fmt(Math.round(G[gj * cols + gi] * FT / 50) * 50)} ft</b>${useMouse ? ' (cursor)' : ''}`;
-    const kmPerPx = 1.3 / (PX * cam.z), target = 90 * kmPerPx, mag = Math.pow(10, Math.floor(Math.log10(target)));
+    $('hud-elev').innerHTML = `Elev <b>${fmt(Math.round(G[gj * cols + gi] * FT / 10) * 10)} ft</b>${useMouse ? ' (cursor)' : ''}`;
+    const kmPerPx = 1.334 / (PX * cam.z), target = 90 * kmPerPx, mag = Math.pow(10, Math.floor(Math.log10(target)));
     const nice = [1, 2, 5, 10].map(n => n * mag).filter(n => n <= target).pop() || mag;
     $('scale-bar').style.width = (nice / kmPerPx).toFixed(0) + 'px';
     $('scale-lbl').textContent = nice >= 1 ? `${+nice.toFixed(1)} km` : `${Math.round(nice * 1000)} m`;
@@ -449,9 +499,15 @@
       '--border': css(txt, .16), '--border-strong': css(txt, .42), '--chip': css(txt, .07) }).forEach(([k, v]) => r.setProperty(k, v));
     document.querySelectorAll('[data-motion]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.motion === state.motion)));
     document.documentElement.classList.toggle('no-motion', state.motion === 'off');
+    document.documentElement.classList.toggle('dark', T.dark);
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'mix') === T.dark)));
     document.body.classList.toggle('show-hud', state.hud);
     hudAt = 0; dirty = true; drawRoute();
   }
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    state.theme = b.dataset.mode; apply();
+    try { localStorage.setItem('topo-mode', state.theme); } catch { }
+  });
   document.querySelectorAll('[data-motion]').forEach(b => b.onclick = () => {
     state.motion = b.dataset.motion;
     try { localStorage.setItem('topo-motion', state.motion); } catch { }
@@ -545,12 +601,10 @@
   }), { rootMargin: '-30% 0px -30% 0px' });
 
   const unroll = $('unroll');
-  const seen = (() => { try { return sessionStorage.getItem('topo-unrolled'); } catch { return '1'; } })();
-  if (state.motion === 'off' || (seen && !params.has('intro'))) {
+  if (state.motion === 'off' || params.get('intro') === '0') {
     unroll.remove();
     stops.forEach(build);
   } else {
-    try { sessionStorage.setItem('topo-unrolled', '1'); } catch { }
     introRunning = true;
     const homeTimer = setTimeout(() => build(stops[S_HOME]), 1100);
     const end = skip => {
@@ -577,4 +631,13 @@
   }
   resize(); apply(); router();
   requestAnimationFrame(loop);
+};
+
+(() => {
+  const src = JSON.parse(document.getElementById('dem-src').textContent);
+  const el = document.createElement('script');
+  el.src = src[new URLSearchParams(location.search).get('map')] || src.syr;
+  el.onload = el.onerror = topoMain;
+  document.body.appendChild(el);
+  new IntersectionObserver(([e]) => document.body.classList.toggle('at-home', e.isIntersecting), { threshold: .5 }).observe(document.getElementById('home'));
 })();

@@ -34,10 +34,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ site.Params.author }} · Portfolio</title>
 <meta name="description" content="{{ site.Params.author }}: data analytics projects, experience, and how I work with AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 {{ with resources.Get "css/topo.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
 </head>
 <body class="show-hud">
 <canvas id="map" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="collar" aria-hidden="true">
+  <span class="collar__c collar__c--tl" id="c-tl"></span><span class="collar__c collar__c--tr" id="c-tr"></span>
+  <span class="collar__c collar__c--bl" id="c-bl"></span>
+</div>
+<nav class="titleblock" aria-label="Map sheet"><b>Fleckenstein Quadrangle</b><span id="tb-place"></span><span id="tb-int"></span><span id="tb-src"></span><span class="sheets"><a href="?map=syr" data-sheet="syr">Syracuse</a><a href="?map=la" data-sheet="la">Los Angeles</a></span></nav>
 <div class="unroll" id="unroll" aria-hidden="true">
   <div class="unroll__cover"><b>{{ site.Params.author }}</b><small>43.0481° N · 76.1474° W</small></div>
   <div class="unroll__roll"></div>
@@ -77,11 +85,17 @@
 
 <div class="pins off" id="pins"></div>
 
-<div class="motion" role="group" aria-label="Background motion">
-  <span>Motion</span>
-  <button type="button" data-motion="full">Full</button>
-  <button type="button" data-motion="gentle">Gentle</button>
-  <button type="button" data-motion="off">Off</button>
+<div class="motion">
+  <div class="seg" role="group" aria-label="Color mode">
+    <button type="button" data-mode="field">Light</button>
+    <button type="button" data-mode="mix">Dark</button>
+  </div>
+  <div class="seg" role="group" aria-label="Background motion">
+    <span>Motion</span>
+    <button type="button" data-motion="full">Full</button>
+    <button type="button" data-motion="gentle">Gentle</button>
+    <button type="button" data-motion="off">Off</button>
+  </div>
 </div>
 
 <div class="hud" aria-hidden="true">
@@ -95,9 +109,10 @@
     <div class="card card--wide">
       <div class="hello">
         <figure class="face{{ if not $headshot }} face--none{{ end }}">{{ with $headshot }}<img src="{{ . }}" alt="{{ site.Params.author }}" width="240" height="240">{{ end }}<span aria-hidden="true">CF</span></figure>
-        <h1>{{ site.Params.author }}</h1>
+        <h1>{{ replace site.Params.author " " "<br>" | safeHTML }}</h1>
       </div>
       <div class="about">{{ .Content | replaceRE `<(/?)h2` $h3 | safeHTML }}</div>
+      <p class="note note--home" aria-hidden="true">scroll on to start the trail ↓</p>
     </div>
   </section>
   <section class="stop stop--range" id="projects">
@@ -107,6 +122,7 @@
       <p>Every summit on this map is a project. Click one to open it.</p>
       <ol class="range-list">{{ range $plist }}<li><a href="#/project/{{ .id }}" data-p="{{ .id }}">{{ .title }}</a></li>{{ end }}</ol>
       <p class="trail-key"><i></i>Trail, in featured order</p>
+      <p class="note note--range" aria-hidden="true">pick any peak <span class="note__arr"></span></p>
     </div>
   </section>
   <section class="stop stop--board" id="experience">
@@ -141,6 +157,9 @@
 </main>
 
 <script type="application/json" id="site-data">{{ dict "projects" $plist "xp" $sorted | jsonify | safeJS }}</script>
+{{- $dem := dict -}}
+{{- range $k := slice "syr" "la" }}{{ with resources.Get (printf "js/dem-%s.js" $k) | fingerprint }}{{ $dem = merge $dem (dict $k .RelPermalink) }}{{ end }}{{ end -}}
+<script type="application/json" id="dem-src">{{ $dem | jsonify | safeJS }}</script>
 {{ with resources.Get "js/topo.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
 </body>
 </html>

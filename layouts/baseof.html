@@ -5,48 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ site.Params.author }} · Portfolio{{ else }}{{ .Title }} · {{ site.Params.author }}{{ end }}</title>
   {{ with .Description | default .Summary }}<meta name="description" content="{{ . | plainify }}">{{ end }}
-  <script>document.documentElement.classList.add('js');</script>
-  {{ with resources.Get "css/main.css" | minify | fingerprint }}
+  <script>try { if (localStorage.getItem('topo-mode') === 'mix') document.documentElement.classList.add('dark'); } catch (e) { }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  {{ with resources.Get "css/page.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
   {{ end }}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <canvas id="bg" aria-hidden="true"></canvas>
+  {{ with resources.Get "img/contours-syr.svg" | minify | fingerprint }}<div class="topo-bg" style="--topo: url('{{ .RelPermalink }}')" aria-hidden="true"></div>{{ end }}
+  <div class="grain" aria-hidden="true"></div>
+  <div class="collar" aria-hidden="true"></div>
 
-  <header class="site-header">
-    <nav class="nav" aria-label="Main">
-      <a class="nav__home" href="{{ "" | relURL }}">{{ site.Params.author }}</a>
-      <ul>
+  <header class="topbar">
+    <a class="brand" href="{{ "" | relURL }}">{{ site.Params.author }}</a>
+    <nav aria-label="Main">
+      <ul class="toplinks">
+        <li><a href="{{ "" | relURL }}">Map</a></li>
         <li><a href="{{ "projects/" | relURL }}"{{ if eq .Section "projects" }} aria-current="page"{{ end }}>Projects</a></li>
         <li><a href="{{ "experience/" | relURL }}"{{ if eq .Section "experience" }} aria-current="page"{{ end }}>Experience</a></li>
         <li><a href="{{ "working-with-ai/" | relURL }}"{{ if eq .RelPermalink ("working-with-ai/" | relURL) }} aria-current="page"{{ end }}>Working with AI</a></li>
       </ul>
     </nav>
+    <div class="extlinks">
+      {{ with site.Params.github }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub ↗</a>{{ end }}
+      {{ with site.Params.linkedin }}<a href="{{ . }}" target="_blank" rel="noopener">LinkedIn ↗</a>{{ end }}
+      {{ with site.Params.resume }}<a class="resume" href="{{ . | relURL }}" target="_blank" rel="noopener">Résumé ↓</a>{{ end }}
+    </div>
   </header>
 
   <main id="main" tabindex="-1">{{ block "main" . }}{{ end }}</main>
 
   <footer class="site-footer">
-    <p>© {{ now.Year }} {{ site.Params.author }}</p>
+    <p>© {{ now.Year }} {{ site.Params.author }} · Contours: Syracuse, NY · Elevation: AWS Terrain Tiles</p>
+    <nav aria-label="Links">
+      {{ with site.Params.github }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
+      {{ with site.Params.linkedin }}<a href="{{ . }}" target="_blank" rel="noopener">LinkedIn</a>{{ end }}
+      {{ with site.Params.resume }}<a href="{{ . | relURL }}" target="_blank" rel="noopener">Résumé (PDF)</a>{{ end }}
+    </nav>
+    <div class="mode" role="group" aria-label="Color mode">
+      <button type="button" data-mode="field">Light</button>
+      <button type="button" data-mode="mix">Dark</button>
+    </div>
   </footer>
 
-  <nav class="dock" aria-label="Links">
-    {{ with site.Params.github }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
-    {{ with site.Params.linkedin }}<a href="{{ . }}" target="_blank" rel="noopener">LinkedIn</a>{{ end }}
-    {{ with site.Params.resume }}<a href="{{ . | relURL }}" target="_blank" rel="noopener">Résumé (PDF)</a>{{ end }}
-  </nav>
-
-  <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">
-    <span class="motion-toggle__icon" aria-hidden="true"></span>
-    <span class="motion-toggle__label">Pause background</span>
-  </button>
-
-  {{ with resources.Get "js/tabs.js" | minify | fingerprint }}
-  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-  {{ end }}
-  {{ with resources.Get "js/background.js" | minify | fingerprint }}
-  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-  {{ end }}
+  <script>
+    (() => {
+      const root = document.documentElement, btns = document.querySelectorAll('[data-mode]');
+      const sync = () => btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'mix') === root.classList.contains('dark'))));
+      btns.forEach(b => b.onclick = () => {
+        root.classList.toggle('dark', b.dataset.mode === 'mix');
+        try { localStorage.setItem('topo-mode', b.dataset.mode); } catch (e) { }
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
