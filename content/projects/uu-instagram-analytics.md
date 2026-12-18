@@ -5,14 +5,12 @@ stack: [Python, Instagram API, Excel, openpyxl]
 weight: 3
 ---
 
-Fills the analyst workbook for @universityunion from the Instagram Insights API, so the weekly
-routine is one command instead of 45 minutes of copying numbers out of the app.
+Built for my job as University Union's Social Media Analyst. It fills the analyst workbook for
+@universityunion from the Instagram Insights API, so the weekly routine is one command instead of
+45 minutes of copying numbers out of the app.
 
-- Uses the Instagram API with Instagram Login, so no Facebook Page is needed.
-- A `whoami` check covers the four things that can go wrong: the token, a professional account,
-  100+ followers, and the insights permission.
 - A backfill walks any date range a week at a time and fills the Post Log and Weekly Overview
-  sheets. The first run covered two years: 126 posts, about 15 minutes.
-- Extends the workbook's template rows (formulas, number formats, conditional formatting) when a
-  range needs more than the template holds.
-- Saves progress after every finished week, so an interrupted run resumes instead of starting over.
+  sheets. The first backfill covered two years: 126 posts, about 15 minutes.
+- Built so someone else on the team can run it: a setup check names whatever is misconfigured, the
+  workbook's formulas and formatting carry over as it grows, and an interrupted run resumes where it
+  stopped.

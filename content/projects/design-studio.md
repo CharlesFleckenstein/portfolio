@@ -1,22 +1,14 @@
 ---
-title: design-studio
+title: Design Studio
 summary: A lightweight vector design app for macOS and Windows where every object stays editable.
 stack: [Python, PySide6]
 weight: 6
 ---
 
-A lightweight vector design app for macOS and Windows. You place shapes, lines, text and images on
-layers, and every object stays editable. Built on PySide6 (Qt).
+A one-day experiment in steering AI to build working, bespoke software: Claude wrote the code, and I
+directed it. The result is a lightweight vector design app for macOS and Windows, built on PySide6
+(Qt), that covers the common features of paid design tools with none of the cost:
 
-- Rectangles, ellipses, lines, arrows, triangles, stars, freehand paths, text and images, each on
-  its own layer.
-- Each layer's fill, stroke, opacity, position, size and rotation can be edited, plus font and size
-  for text.
-- Layers can be reordered, hidden, locked and renamed. Undo/redo, copy/paste, duplicate and nudge
-  all work.
-- Projects save as `.design`, a JSON file with the images embedded.
-- Exports to every image format Qt can write on the machine, plus SVG and PDF. Icon formats (ICO,
-  ICNS) get the document fitted onto a transparent square.
-
-Deliberately out of scope: pixel painting, filters, masks, gradients, boolean shape operations,
-multiple artboards, and PSD/AI files.
+- Shapes, lines, freehand paths, text and images, each on its own editable layer.
+- Layers can be reordered, hidden, locked and renamed, with undo/redo and copy/paste.
+- Exports to common image formats, SVG, PDF and app icons (ICO, ICNS).

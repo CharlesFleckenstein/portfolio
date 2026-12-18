@@ -17,7 +17,7 @@ An influence score built from who backs an account through any social activity (
 follows, tags, mentions, co-posts and so on. It runs over two rounds, so an edge from a well-backed,
 influential account means more, and each account's backing is split out over its total activity.
 The breakdown shown adds up to the account's total score. The display scales the score to an
-easy-to-interpret number (more on interpretability later), like 100 or 25 instead of 0.000025.
+easy-to-interpret number, like 100 or 25 instead of 0.000025.
 
 ## Map
 
